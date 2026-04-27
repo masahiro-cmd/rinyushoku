@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" id="viewport-meta">
+<title>献立 — 離乳完了期タブレット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#f7f3ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="献立">
+<link rel="apple-touch-startup-image" href="splash.svg">
+
+<script>
+const KONDATE_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "layout": "threecol",
+  "typo": "modern",
+  "palette": "seasonal"
+}/*EDITMODE-END*/;
+</script>
+
+</head>
+<body data-typo="modern">
+<!-- 起動スプラッシュ — JS bootstrap後にfade out -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="splash-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="256" cy="330" rx="170" ry="28" fill="#c89968" opacity="0.25"/>
+      <path d="M96 300 Q 256 420 416 300 L 400 260 Q 256 320 112 260 Z" fill="#c89968"/>
+      <ellipse cx="256" cy="260" rx="144" ry="20" fill="#e4c799"/>
+      <circle cx="220" cy="258" r="8" fill="#fff"/>
+      <circle cx="256" cy="252" r="9" fill="#fff"/>
+      <circle cx="294" cy="258" r="8" fill="#fff"/>
+      <circle cx="238" cy="266" r="6" fill="#fff"/>
+      <circle cx="276" cy="266" r="6" fill="#fff"/>
+      <path d="M220 200 Q 210 180 220 160 Q 230 140 220 120" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <path d="M256 200 Q 246 180 256 160 Q 266 140 256 120" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <path d="M292 200 Q 282 180 292 160 Q 302 140 292 120" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"/>
+    </svg>
+    <div class="splash-title">献立</div>
+    <div class="splash-sub">KONDATE — 離乳完了期</div>
+    <div class="splash-spinner"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="data/meals.js?v=7"></script>
+<script src="data/meals_by_month.js?v=1"></script>
+<script src="data/patterns.js?v=3"></script>
+<script type="text/babel" src="app.jsx?v=2"></script>
+
+<script>
+// Service Worker 登録 — オフライン対応
+if ("serviceWorker" in navigator && location.protocol !== "blob:" && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("SW registration failed:", err);
+    });
+  });
+}
+
+// スプラッシュfade out（アプリのDOM初期化完了後）
+function hideSplash() {
+  const s = document.getElementById("splash");
+  if (!s) return;
+  s.classList.add("hide");
+  setTimeout(() => s.remove(), 500);
+}
+window.__hideSplash = hideSplash;
+// 安全網: 何かエラーで隠しそびれても5秒で消す
+setTimeout(hideSplash, 5000);
+
+// ズーム設定の保存と適用 — ピンチズーム & ダブルタップズーム
+(function() {
+  const saved = localStorage.getItem("kondate.zoom");
+  const allowZoom = saved === null ? false : saved === "1";
+  applyZoomSetting(allowZoom);
+
+  window.__getZoom = () => localStorage.getItem("kondate.zoom") !== "0" && localStorage.getItem("kondate.zoom") === "1";
+  window.__setZoom = (allow) => {
+    localStorage.setItem("kondate.zoom", allow ? "1" : "0");
+    applyZoomSetting(allow);
+  };
+
+  function applyZoomSetting(allow) {
+    const meta = document.getElementById("viewport-meta");
+    if (allow) {
+      meta.setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
+    } else {
+      meta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
+    }
+    document.documentElement.dataset.zoom = allow ? "on" : "off";
+  }
+})();
+
+// iOSダブルタップズーム抑止（zoom=offのときのみ）
+let lastTouch = 0;
+document.addEventListener("touchend", (e) => {
+  if (document.documentElement.dataset.zoom === "on") return;
+  const now = Date.now();
+  if (now - lastTouch < 350) {
+    // input/textarea以外は抑止
+    const t = e.target;
+    if (t && t.closest && !t.closest("input, textarea, [contenteditable]")) {
+      e.preventDefault();
+    }
+  }
+  lastTouch = now;
+}, { passive: false });
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2732">
+  <rect width="2048" height="2732" fill="#f7f3ec"></rect>
+  <g transform="translate(1024 1366) scale(2)">
+    <ellipse cx="0" cy="74" rx="170" ry="28" fill="#c89968" opacity="0.25"></ellipse>
+    <path d="M-160 44 Q 0 164 160 44 L 144 4 Q 0 64 -144 4 Z" fill="#c89968"></path>
+    <ellipse cx="0" cy="4" rx="144" ry="20" fill="#e4c799"></ellipse>
+    <path d="M-36 -56 Q -46 -76 -36 -96 Q -26 -116 -36 -136" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"></path>
+    <path d="M0 -56 Q -10 -76 0 -96 Q 10 -116 0 -136" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"></path>
+    <path d="M36 -56 Q 26 -76 36 -96 Q 46 -116 36 -136" stroke="#c89968" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"></path>
+  </g>
+  <text x="1024" y="2000" text-anchor="middle" font-family="serif" font-size="120" fill="#3a2f24" font-weight="600">献立</text>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "name": "献立 — 離乳完了期タブレット",
+  "short_name": "献立",
+  "description": "1歳〜1歳半の赤ちゃんの1週間の献立を、iPadの横向きで。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f7f3ec",
+  "theme_color": "#c89968",
+  "lang": "ja",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
